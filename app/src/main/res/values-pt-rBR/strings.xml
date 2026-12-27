@@ -258,8 +258,8 @@
     <string name="sync_status_failed">Falha na sincronização: %1$s</string>
     <string name="sync_status_failed_no_detail">Falha na sincronização</string>
     <string name="settings_group_privacy">Privacidade</string>
-    <string name="settings_crash_reports">Enviar relatórios de erros</string>
-    <string name="settings_crash_reports_summary">Detalhes de falhas (sem dados pessoais) ajudam a corrigir bugs (Firebase Crashlytics)</string>
+    <string name="settings_crash_reports">Enviar relatórios de erros e de reprodução</string>
+    <string name="settings_crash_reports_summary">As falhas, e o título e link das músicas que não tocam, ajudam a corrigir bugs (Firebase Crashlytics)</string>
     <string name="settings_group_backup">Backup</string>
     <string name="settings_export">Exportar biblioteca</string>
     <string name="settings_export_summary">Salva playlists e favoritos em um arquivo</string>

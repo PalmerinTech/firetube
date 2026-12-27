@@ -19,6 +19,7 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.palmerintech.firetube.FireTubeApp
 import com.palmerintech.firetube.R
 import com.palmerintech.firetube.data.AudioQuality
@@ -136,6 +137,9 @@ class PlaybackService : MediaLibraryService() {
             .setSessionActivity(openApp)
             .build()
         listens = ListenTracker(player, container.library).also(player::addListener)
+        if (container.firebaseConfigured) {
+            player.addListener(StartWatch(player, scope, ::isCasting, SongReports(FirebaseCrashlytics.getInstance())::send))
+        }
 
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_notification) },
@@ -457,7 +461,7 @@ class PlaybackService : MediaLibraryService() {
 private inline fun <reified T : Throwable> Throwable.findCause(): T? =
     generateSequence(this) { it.cause }.take(10).filterIsInstance<T>().firstOrNull()
 
-private fun PlaybackException.isOffline(): Boolean =
+internal fun PlaybackException.isOffline(): Boolean =
     errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
         generateSequence<Throwable>(this) { it.cause }.take(10)
