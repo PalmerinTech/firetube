@@ -40,7 +40,7 @@ data class UserSettings(
     val crossfadeSeconds: Int = 0,
     /** Playback speed (pitch is kept); see [PlaybackSpeed]. */
     val playbackSpeed: Float = 1f,
-    /** Send crash reports (Firebase Crashlytics) in builds that include Firebase. */
+    /** Send crash reports, and reports of songs that didn't start (Firebase Crashlytics), in builds that include Firebase. */
     val crashReports: Boolean = true,
     val cacheSizeMb: Int = 512,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,

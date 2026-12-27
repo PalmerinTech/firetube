@@ -8,7 +8,6 @@ import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import com.palmerintech.firetube.data.legacy.LegacyImport
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -25,12 +24,11 @@ class FireTubeApp : Application(), SingletonImageLoader.Factory {
         if (BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
         container = AppContainer(this)
         container.sync.start()
-        // Crash reports, and the songs-that-didn't-start reports, follow the user's setting (Settings > Privacy).
+        // Crash reports, and reports of songs that didn't start, follow the user's setting (Settings > Privacy).
         if (container.firebaseConfigured) {
             container.appScope.launch {
                 container.settings.settings.map { it.crashReports }.distinctUntilChanged().collect { enabled ->
                     FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = enabled
-                    FirebaseAnalytics.getInstance(this@FireTubeApp).setAnalyticsCollectionEnabled(enabled)
                 }
             }
         }
