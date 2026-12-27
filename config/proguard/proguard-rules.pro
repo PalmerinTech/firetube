@@ -17,3 +17,6 @@
 # 1.x data import: these classes are read by Java deserialization, which needs the original
 # names, fields and serialVersionUIDs.
 -keep class com.palmerintech.firetube.models.** { *; }
+
+# Playback reports name the error that stopped a song; Crashlytics only restores names in stack traces.
+-keepnames class * extends java.lang.Throwable

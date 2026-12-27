@@ -134,6 +134,7 @@ import com.palmerintech.firetube.ui.components.CastButton
 import com.palmerintech.firetube.ui.components.LiveBadge
 import com.palmerintech.firetube.ui.components.LocalTrackMenu
 import com.palmerintech.firetube.ui.components.TrackRow
+import com.palmerintech.firetube.ui.components.dpadLeavesSlider
 import com.palmerintech.firetube.ui.components.formatDuration
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -270,11 +271,21 @@ private fun MiniPlayerCard(
                 PlayPauseButton(state, onTogglePlay, small = true)
                 IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, stringResource(R.string.player_next)) }
             }
-            val progress = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
+            // Live has no duration to show a fraction of; a full bar reads as "on air", dimmed once
+            // behind the live edge (matches the Now Playing live badge's on-air/behind states).
+            val progress = when {
+                state.isLive -> 1f
+                state.durationMs > 0 -> (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f)
+                else -> 0f
+            }
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth().height(3.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = when {
+                    state.isLive && state.behindLive -> MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
+                    state.isLive -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.primary
+                },
                 trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                 drawStopIndicator = {},
             )
@@ -460,6 +471,7 @@ fun NowPlayingScreen(
                             onValueChange = { scrubbing = it },
                             onValueChangeFinished = { scrubbing?.let { player.seekTo((it * duration).toLong()) }; scrubbing = null },
                             colors = sliderColors,
+                            modifier = Modifier.dpadLeavesSlider(),
                             track = { sliderState ->
                                 SliderDefaults.Track(
                                     sliderState,
@@ -653,7 +665,7 @@ private fun SleepSheet(timer: SleepTimer, state: SleepTimer.State, onDismiss: ()
                 TextButton(onClick = { timer.endOfTrack(); onDismiss() }) { Text(stringResource(R.string.sleep_end_of_song)) }
             }
             Text(stringResource(R.string.sleep_custom, custom.toInt()))
-            Slider(custom, { custom = it }, valueRange = 5f..180f, steps = 34)
+            Slider(custom, { custom = it }, valueRange = 5f..180f, steps = 34, modifier = Modifier.dpadLeavesSlider())
             Row {
                 TextButton(onClick = { timer.start(custom.toInt()); onDismiss() }) { Text(stringResource(R.string.sleep_start)) }
                 Spacer(Modifier.weight(1f))
@@ -700,6 +712,7 @@ private fun SpeedSheet(speed: Float, unsupported: Boolean, onSpeed: (Float) -> U
                 valueRange = PlaybackSpeed.MIN..PlaybackSpeed.MAX,
                 steps = ((PlaybackSpeed.MAX - PlaybackSpeed.MIN) / 0.05f).roundToInt() - 1,
                 onValueChangeFinished = { onSpeed(custom) },
+                modifier = Modifier.dpadLeavesSlider(),
             )
         }
     }

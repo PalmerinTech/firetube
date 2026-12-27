@@ -4,7 +4,7 @@ title: FireTube privacy policy
 
 # FireTube privacy policy
 
-_Last updated: October 4, 2026_
+_Last updated: December 27, 2026_
 
 FireTube is a free, open-source music player with no ads. This policy explains what data the official builds (from [GitHub Releases](https://github.com/PalmerinTek/firetube/releases)) handle.
 
@@ -12,9 +12,17 @@ FireTube is a free, open-source music player with no ads. This policy explains w
 
 Your playlists, listening history (including the play counts and listening time behind Your stats), downloads and settings are stored on your device. If Android backup is on, Android can include your playlists, history and settings (not downloads) in your Google account's device backup and restore them on a new phone. Uninstalling FireTube deletes the copy on your device.
 
-## Crash reports
+## Crash and playback reports
 
-Crash reports are on by default. When the app crashes, it sends a crash report to Google Firebase Crashlytics. A report contains the device model, Android version, app version and technical details about the crash. It doesn't contain your name, your email address or what you were listening to. You can turn crash reports off in **Settings**.
+Crash and playback reports are on by default. They go to Google Firebase Crashlytics.
+
+When the app crashes, it sends a crash report with technical details about the crash. A crash report doesn't contain what you were listening to.
+
+When a song should be playing but fails, or makes no sound within 10 seconds, the app sends a playback report so the problem can be fixed. It contains that song's YouTube video ID, title and artist, the player's state, the type of error, and whether it was a live stream or being cast.
+
+Both kinds of report also contain the device model, Android version, app version and a random identifier for this installation of the app. Neither contains your name, your email address or an advertising ID.
+
+You can turn both off in **Settings**.
 
 ## Google sign-in and playlist sync (optional)
 
@@ -31,7 +39,7 @@ FireTube connects directly to these services:
 - **LRCLIB** (lrclib.net), only when you open lyrics. It receives the song's title, artist and length.
 - **GitHub**, to check for app updates. See the [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 - **Google Cast**, only when you cast. The Cast device plays audio streamed from your phone over your local network, and the Cast framework communicates with Google.
-- **Google Firebase**, for crash reports and the optional sign-in and sync described above.
+- **Google Firebase**, for crash and playback reports, and the optional sign-in and sync described above.
 
 FireTube doesn't sell or share your data, and it doesn't show ads.
 

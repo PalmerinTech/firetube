@@ -1,8 +1,9 @@
 # FireTube 🔥
 
 A free, open-source music player for Android, Android TV and Fire TV that plays songs from YouTube.
-Official builds send crash reports (Firebase Crashlytics: device model and
-crash details, no personal data), which you can turn off in Settings.
+Official builds send crash reports, and reports of songs that don't play (the
+song, the error, device model and app version), through Firebase Crashlytics.
+You can turn both off in Settings.
 
 <p>
   <img src="docs/screenshots/home.jpg" width="200" alt="Home">

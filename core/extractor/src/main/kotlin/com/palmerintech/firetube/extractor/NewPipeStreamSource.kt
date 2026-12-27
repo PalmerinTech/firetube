@@ -1,6 +1,7 @@
 package com.palmerintech.firetube.extractor
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -24,10 +25,26 @@ import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQu
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeTrendingMusicLinkHandlerFactory
 import org.schabi.newpipe.extractor.stream.AudioStream
 import org.schabi.newpipe.extractor.stream.DeliveryMethod
+import org.schabi.newpipe.extractor.stream.Stream
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.stream.StreamType
+import org.schabi.newpipe.extractor.stream.VideoStream
 import org.schabi.newpipe.extractor.Page as NpPage
+
+/**
+ * Runs [block] once more if YouTube says the content is unavailable without saying why. That plain
+ * exception covers any status NewPipe doesn't recognise, and is sometimes temporary. The specific
+ * reasons (its subclasses: age, region, private, paid, bot check…) won't change on a second try.
+ */
+internal suspend fun <T> retryingUnavailable(delayMs: Long = 1_000, block: suspend () -> T): T =
+    try {
+        block()
+    } catch (e: ContentNotAvailableException) {
+        if (e.javaClass != ContentNotAvailableException::class.java) throw e
+        delay(delayMs)
+        block()
+    }
 
 /** [StreamSource] backed by NewPipeExtractor's YouTube service. */
 class NewPipeStreamSource(
@@ -63,7 +80,7 @@ class NewPipeStreamSource(
     }
 
     override suspend fun resolve(trackId: String, preferLowBitrate: Boolean): ResolvedStream = io {
-        val info = StreamInfo.getInfo(yt, "https://www.youtube.com/watch?v=$trackId")
+        val info = retryingUnavailable { StreamInfo.getInfo(yt, "https://www.youtube.com/watch?v=$trackId") }
         val related = info.relatedItems.filterIsInstance<StreamInfoItem>().mapNotNull { it.toTrack() }.distinctBy { it.id }
         val live = info.streamType.isLive()
         val track = Track(trackId, info.name, info.uploaderName.orEmpty().removeSuffix(" - Topic"), if (live) 0 else info.duration, info.thumbnails.best(), live)
@@ -82,13 +99,16 @@ class NewPipeStreamSource(
                 live = true,
             )
         }
-        val audio = pickAudio(info.audioStreams, preferLowBitrate)
+        // Some uploads (often new ones on small channels) come only as a single 360p video+audio
+        // MP4, with no audio-only formats. The player keeps just its audio.
+        val audio: Stream = pickAudio(info.audioStreams, preferLowBitrate)
+            ?: pickMuxed(info.videoStreams)
             ?: throw ExtractionException("No playable audio stream for $trackId")
         ResolvedStream(
             trackId = trackId,
             url = audio.content,
             mimeType = audio.format?.mimeType,
-            bitrate = audio.averageBitrate,
+            bitrate = (audio as? AudioStream)?.averageBitrate ?: 0,
             expiresAtMillis = expiryOf(audio.content),
             related = related,
             track = track,
@@ -221,6 +241,11 @@ class NewPipeStreamSource(
                 .thenBy { if (preferLowBitrate) -it.averageBitrate else it.averageBitrate }
             return original.ifEmpty { progressive }.maxWithOrNull(byPreference)
         }
+
+        /** The fallback when there's no audio-only stream: the smallest progressive video+audio MP4. */
+        internal fun pickMuxed(streams: List<VideoStream>): VideoStream? = streams
+            .filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && !it.isVideoOnly }
+            .minWithOrNull(compareBy<VideoStream> { if (it.format == MediaFormat.MPEG_4) 0 else 1 }.thenBy { it.getResolution().takeWhile(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE })
 
         internal fun expiryOf(url: String): Long {
             val parsed = url.toHttpUrlOrNull()
