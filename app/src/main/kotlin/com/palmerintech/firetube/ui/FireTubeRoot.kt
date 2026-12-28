@@ -66,7 +66,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -188,13 +187,7 @@ fun FireTubeRoot(container: AppContainer, pendingLink: String?, onLinkHandled: (
         Box(Modifier.fillMaxSize().onSizeChanged { sheet.fallbackTravel = it.height.toFloat() }) {
             val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP
             val isSelected = { tab: Tab -> backStack?.destination?.hierarchy()?.any { it.hasRoute(tab.routeClass) } == true }
-            val select = { tab: Tab ->
-                nav.navigate(tab.route) {
-                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            }
+            val select = { tab: Tab -> nav.selectTab(tab.route) }
             // While Now Playing covers the screen, D-pad focus must not wander to what's behind it.
             Row(
                 Modifier.fillMaxSize()
