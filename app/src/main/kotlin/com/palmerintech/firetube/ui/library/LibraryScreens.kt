@@ -77,6 +77,7 @@ import com.palmerintech.firetube.ui.appViewModel
 import com.palmerintech.firetube.ui.components.Artwork
 import com.palmerintech.firetube.ui.components.EmptyState
 import com.palmerintech.firetube.ui.components.ListItemRow
+import com.palmerintech.firetube.ui.components.ListWithFloatingButton
 import com.palmerintech.firetube.ui.components.LocalTrackMenu
 import com.palmerintech.firetube.ui.components.SectionHeader
 import com.palmerintech.firetube.ui.components.TrackRow
@@ -103,10 +104,20 @@ fun LibraryScreen(
     val scope = rememberCoroutineScope()
     var dialog by remember { mutableStateOf<String?>(null) } // "new" | "import"
 
-    Box(Modifier.fillMaxSize()) {
+    ListWithFloatingButton(
+        modifier = Modifier.fillMaxSize(),
+        button = { buttonModifier ->
+            ExtendedFloatingActionButton(
+                onClick = { dialog = "new" },
+                icon = { Icon(Icons.Default.Add, null) },
+                text = { Text(stringResource(R.string.library_new_playlist)) },
+                modifier = buttonModifier.padding(end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+            )
+        },
+    ) { listModifier ->
         Column {
             TopAppBar(title = { Text(stringResource(R.string.library_title), fontWeight = FontWeight.Bold) })
-            LazyColumn(contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 80.dp)) {
+            LazyColumn(listModifier, contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 80.dp)) {
                 item { ListItemRow(Icons.Default.Favorite, stringResource(R.string.library_favorites), pluralStringResource(R.plurals.song_count, favorites.size, favorites.size)) { onOpenList(TrackList.FAVORITES) } }
                 item {
                     val downloaded = downloads.values.count { it.completed }
@@ -144,12 +155,6 @@ fun LibraryScreen(
                 }
             }
         }
-        ExtendedFloatingActionButton(
-            onClick = { dialog = "new" },
-            icon = { Icon(Icons.Default.Add, null) },
-            text = { Text(stringResource(R.string.library_new_playlist)) },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
-        )
     }
 
     when (dialog) {

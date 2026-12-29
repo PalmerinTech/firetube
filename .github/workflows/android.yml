@@ -25,6 +25,16 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # By default only main saves a cache, and main only builds at releases. Pull requests can
+          # read dev's cache, so saving it there spares them most downloads.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
+
+      # Robolectric downloads its Android jar (200 MB) itself, outside Gradle's cache and retries.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
 
       - name: Build (debug)
         run: ./gradlew assembleDebug --stacktrace
