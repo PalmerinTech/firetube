@@ -3,8 +3,6 @@ package com.palmerintech.firetube.ui
 import android.Manifest
 import android.app.SearchManager
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
@@ -14,7 +12,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.media3.common.util.UnstableApi
 import com.palmerintech.firetube.FireTubeApp
@@ -36,9 +33,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) pendingLink.value = linkFrom(intent)
 
         // Media notifications need this on Android 13+.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
+        if (shouldAskForNotifications(recreated = savedInstanceState != null)) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
