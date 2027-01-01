@@ -374,4 +374,4 @@ private fun CloudSync.Status.label() = when (this) {
     is CloudSync.Status.Failed -> stringResource(if (message.isBlank()) R.string.sync_status_failed_no_detail else R.string.sync_status_failed, message)
 }
 
-private const val SOURCE_URL = "https://github.com/PalmerinTek/firetube"
+private const val SOURCE_URL = "https://github.com/PalmerinTech/firetube"
