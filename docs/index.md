@@ -24,7 +24,7 @@ A free, open-source music player for Android, Android TV and Android Auto. It pl
 
 ## Get it
 
-- [Download the latest release](https://github.com/PalmerinTek/firetube/releases/latest)
-- [Source code](https://github.com/PalmerinTek/firetube)
+- [Download the latest release](https://github.com/PalmerinTech/firetube/releases/latest)
+- [Source code](https://github.com/PalmerinTech/firetube)
 - [Privacy policy](privacy.html)
 - [Support FireTube on Ko-fi](https://ko-fi.com/stevepalmerin)
