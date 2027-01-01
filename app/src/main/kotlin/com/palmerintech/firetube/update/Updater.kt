@@ -107,7 +107,8 @@ private class GitHubUpdater(private val context: Context, private val client: Ok
     )
 
     companion object {
-        const val LATEST_RELEASE = "https://api.github.com/repos/PalmerinTek/firetube/releases/latest"
+        /** The releases repo by its id, which stays the same if the repo or its owner is renamed. */
+        const val LATEST_RELEASE = "https://api.github.com/repositories/1394205614/releases/latest"
         val APK_NAME = Regex("""FireTube-([0-9.]+)-(\d+)\.apk""")
         val json = Json { ignoreUnknownKeys = true }
     }
